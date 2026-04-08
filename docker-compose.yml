@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres
+    container_name: blog-db
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    env_file:
+      - docker.env
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  django-app:
+    build: .
+    container_name: blog-django-app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - docker.env
+
+volumes:
+  postgres_data:
